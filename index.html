@@ -143,6 +143,7 @@
     }
     .badge.fix { background: #e3efff; color: #1d4ed8; }
     .badge.var { background: #fde8f2; color: #9c2459; }
+    .badge.in { background: #dcfce7; color: #166534; }
     .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; margin-right: 10px; }
     .two-col {
       display: grid;
@@ -225,6 +226,56 @@
       margin-bottom: 18px;
       font-size: 1rem;
     }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    select {
+      font-size: 1rem;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .stmt-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stmt-box {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .stmt-box span { display: block; font-size: 0.88rem; color: var(--muted); }
+    .stmt-box strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .tx-list { border-top: 2px solid var(--border); }
+    .tx-row {
+      display: grid;
+      grid-template-columns: 112px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 4px;
+      border-bottom: 1px solid #edf2fa;
+      font-size: 1.06rem;
+    }
+    @media (max-width: 640px) {
+      .tx-row { grid-template-columns: 1fr auto; }
+      .tx-date { grid-column: 1 / -1; color: var(--muted); font-size: 0.92rem; }
+    }
+    .tx-date { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.98rem; }
+    .tx-title { font-weight: 700; }
+    .tx-sub { color: var(--muted); font-size: 0.92rem; }
+    .tx-amt { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .tx-amt.neg { color: var(--text); }
+    .tx-amt.pos { color: #059669; }
   </style>
 </head>
 <body>
@@ -241,7 +292,7 @@
 
       <div class="upload-panel" id="uploadPanel">
         <strong>Kontoauszug (CSV oder PDF) direkt prüfen</strong>
-        <div class="note">Läuft nur lokal im Browser – nichts wird automatisch hochgeladen.</div>
+        <div class="note">Läuft nur lokal im Browser – CSV-Buchungen erscheinen unten direkt im sortierten Kontoauszug.</div>
         <div style="margin-top:12px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
           <input id="fileInput" type="file" accept=".csv,.pdf" />
           <button class="ghost action" id="resetData" type="button">Basiswerte wiederherstellen</button>
@@ -326,6 +377,44 @@
       <label class="check"><input type="checkbox" data-id="estg" /> § 35a EStG bei wbg & N-ERGIE prüfen</label>
       <div class="note">Haken bleiben nur auf dem Gerät gespeichert, auf dem ihr gerade schaut.</div>
     </div>
+
+    <div class="card">
+      <h2>Kontoauszug nach Monat</h2>
+      <div class="note" style="margin-top:0; margin-bottom:14px;">
+        Wählt einen Monat aus und sortiert die Buchungen – Beispielwerte, bis eine CSV geladen ist.
+      </div>
+
+      <div class="controls">
+        <select id="monthSelect" aria-label="Monat wählen">
+          <option value="2026-12">Dezember 2026</option>
+          <option value="2026-11">November 2026</option>
+          <option value="2026-10">Oktober 2026</option>
+          <option value="all">Alle Monate</option>
+        </select>
+
+        <select id="sortSelect" aria-label="Sortierung wählen">
+          <option value="date-desc">Sortiert: Datum (neueste zuerst)</option>
+          <option value="amount-desc">Sortiert: Betrag (höchste Ausgaben zuerst)</option>
+          <option value="kind">Sortiert: Fixkosten zuerst</option>
+        </select>
+
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab active" data-txfilter="all" type="button">Alle</button>
+          <button class="tab" data-txfilter="fix" type="button">Fixkosten</button>
+          <button class="tab" data-txfilter="var" type="button">Variabel</button>
+          <button class="tab" data-txfilter="in" type="button">Eingänge</button>
+        </div>
+      </div>
+
+      <div class="stmt-summary">
+        <div class="stmt-box"><span>Eingänge</span><strong id="stmtIn" style="color:#059669;">–</strong></div>
+        <div class="stmt-box"><span>Fixkosten</span><strong id="stmtFix" style="color:#2575f5;">–</strong></div>
+        <div class="stmt-box"><span>Variabel / Alltag</span><strong id="stmtVar" style="color:#df5b95;">–</strong></div>
+        <div class="stmt-box"><span>Saldo im Zeitraum</span><strong id="stmtNet">–</strong></div>
+      </div>
+
+      <div class="tx-list" id="txList"></div>
+    </div>
   </div>
 
   <script>
@@ -338,7 +427,7 @@
     });
 
     (function () {
-      const CHECK_KEY = 'gemeinschaft_46996887_checks_v4';
+      const CHECK_KEY = 'gemeinschaft_46996887_checks_v5';
       const eur = n => Number(n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 
       const data = {
@@ -357,8 +446,39 @@
         ]
       };
 
+      const baseTransactions = [
+        { date: '2026-12-01', title: 'Dauerauftrag Luca', note: 'Monatlicher Anteil', amount: 800.00, kind: 'in' },
+        { date: '2026-12-01', title: 'Dauerauftrag Dünya', note: 'Monatlicher Anteil', amount: 685.00, kind: 'in' },
+        { date: '2026-12-03', title: 'wbg Nürnberg', note: 'Wohnen / Miete & Nebenkosten', amount: -860.00, kind: 'fix' },
+        { date: '2026-12-05', title: 'N-ERGIE / E.ON', note: 'Strom & Wärme Abschlag', amount: -132.36, kind: 'fix' },
+        { date: '2026-12-07', title: 'Vodafone', note: 'Internet & TV', amount: -44.99, kind: 'fix' },
+        { date: '2026-12-10', title: 'Beitragsservice / Versicherung', note: 'Feste Nebenposten', amount: -34.01, kind: 'fix' },
+        { date: '2026-12-14', title: 'Supermarkt & Drogerie', note: 'Einkauf Nürnberg', amount: -148.20, kind: 'var' },
+        { date: '2026-12-18', title: 'Bäckerei / Essen unterwegs', note: 'Alltag', amount: -62.50, kind: 'var' },
+
+        { date: '2026-11-01', title: 'Dauerauftrag Luca', note: 'Monatlicher Anteil', amount: 800.00, kind: 'in' },
+        { date: '2026-11-01', title: 'Dauerauftrag Dünya', note: 'Monatlicher Anteil', amount: 685.00, kind: 'in' },
+        { date: '2026-11-03', title: 'wbg Nürnberg', note: 'Wohnen / Miete & Nebenkosten', amount: -860.00, kind: 'fix' },
+        { date: '2026-11-05', title: 'N-ERGIE / E.ON', note: 'Strom & Wärme Abschlag', amount: -132.36, kind: 'fix' },
+        { date: '2026-11-07', title: 'Vodafone', note: 'Internet & TV', amount: -44.99, kind: 'fix' },
+        { date: '2026-11-10', title: 'Beitragsservice / Versicherung', note: 'Feste Nebenposten', amount: -34.01, kind: 'fix' },
+        { date: '2026-11-16', title: 'Lebensmittel & Drogerie', note: 'Monatsschnitt', amount: -242.10, kind: 'var' },
+        { date: '2026-11-24', title: 'Lieferdienst & Café', note: 'Alltag', amount: -94.80, kind: 'var' },
+
+        { date: '2026-10-01', title: 'Dauerauftrag Luca', note: 'Monatlicher Anteil', amount: 800.00, kind: 'in' },
+        { date: '2026-10-01', title: 'Dauerauftrag Dünya', note: 'Monatlicher Anteil', amount: 685.00, kind: 'in' },
+        { date: '2026-10-03', title: 'wbg Nürnberg', note: 'Wohnen / Miete & Nebenkosten', amount: -860.00, kind: 'fix' },
+        { date: '2026-10-05', title: 'N-ERGIE / E.ON', note: 'Strom & Wärme Abschlag', amount: -132.36, kind: 'fix' },
+        { date: '2026-10-07', title: 'Vodafone', note: 'Internet & TV', amount: -44.99, kind: 'fix' },
+        { date: '2026-10-10', title: 'Beitragsservice / Versicherung', note: 'Feste Nebenposten', amount: -34.01, kind: 'fix' },
+        { date: '2026-10-19', title: 'Supermarkt & Drogerie', note: 'Monatsschnitt', amount: -219.40, kind: 'var' },
+        { date: '2026-10-27', title: 'Essen gehen', note: 'Alltag', amount: -78.30, kind: 'var' }
+      ];
+
       let currentMode = 'all';
+      let currentTxFilter = 'all';
       let importedExpense = null;
+      let customTransactions = null;
 
       const getFixedTotal = () => data.fixedItems.reduce((s, x) => s + x.amount, 0);
       const getDailyTotal = () => data.dailyItems.reduce((s, x) => s + x.amount, 0);
@@ -450,14 +570,79 @@
         }).join('');
       }
 
-      document.querySelectorAll('.tab').forEach(btn => {
+      function renderStatement() {
+        const source = customTransactions || baseTransactions;
+        const month = document.getElementById('monthSelect').value;
+        const sort = document.getElementById('sortSelect').value;
+
+        const inMonth = month === 'all' ? source : source.filter(t => t.date.startsWith(month));
+
+        let sumIn = 0, sumFix = 0, sumVar = 0;
+        inMonth.forEach(t => {
+          if (t.amount >= 0) sumIn += t.amount;
+          else if (t.kind === 'fix') sumFix += Math.abs(t.amount);
+          else sumVar += Math.abs(t.amount);
+        });
+
+        document.getElementById('stmtIn').textContent = '+' + eur(sumIn);
+        document.getElementById('stmtFix').textContent = '-' + eur(sumFix);
+        document.getElementById('stmtVar').textContent = '-' + eur(sumVar);
+        const net = sumIn - sumFix - sumVar;
+        document.getElementById('stmtNet').textContent = (net >= 0 ? '+' : '') + eur(net);
+
+        let list = currentTxFilter === 'all'
+          ? inMonth.slice()
+          : inMonth.filter(t => t.kind === currentTxFilter);
+
+        if (sort === 'amount-desc') {
+          list.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+        } else if (sort === 'kind') {
+          const rank = { fix: 0, var: 1, in: 2 };
+          list.sort((a, b) => (rank[a.kind] - rank[b.kind]) || (b.date.localeCompare(a.date)));
+        } else {
+          list.sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        const badgeMap = {
+          fix: '<span class="badge fix">Fixkosten</span>',
+          var: '<span class="badge var">Variabel</span>',
+          in: '<span class="badge in">Eingang</span>'
+        };
+
+        document.getElementById('txList').innerHTML = list.length
+          ? list.map(t => {
+              const cls = t.amount >= 0 ? 'pos' : 'neg';
+              const sign = t.amount >= 0 ? '+' : '';
+              return '<div class="tx-row">' +
+                '<div class="tx-date">' + t.date + '</div>' +
+                '<div><div class="tx-title">' + t.title + (badgeMap[t.kind] || '') + '</div>' +
+                (t.note ? '<div class="tx-sub">' + t.note + '</div>' : '') + '</div>' +
+                '<div class="tx-amt ' + cls + '">' + sign + eur(t.amount) + '</div>' +
+              '</div>';
+            }).join('')
+          : '<div class="note" style="padding:14px 4px;">Keine Buchungen für diesen Filter.</div>';
+      }
+
+      document.querySelectorAll('.tab[data-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab[data-mode]').forEach(t => t.classList.remove('active'));
           btn.classList.add('active');
           currentMode = btn.dataset.mode;
           renderDonutAndHighlights();
         });
       });
+
+      document.querySelectorAll('.tab[data-txfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab[data-txfilter]').forEach(t => t.classList.remove('active'));
+          btn.classList.add('active');
+          currentTxFilter = btn.dataset.txfilter;
+          renderStatement();
+        });
+      });
+
+      document.getElementById('monthSelect').addEventListener('change', renderStatement);
+      document.getElementById('sortSelect').addEventListener('change', renderStatement);
 
       let savedChecks = [];
       try { savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]'); } catch (_) {}
@@ -471,6 +656,13 @@
         });
       });
 
+      function classifyCsvRow(title, amount) {
+        if (amount >= 0) return 'in';
+        const s = title.toLowerCase();
+        if (/wbg|miete|n-ergie|e\.on|strom|vodafone|internet|rundfunk|versicherung|abschlag/.test(s)) return 'fix';
+        return 'var';
+      }
+
       document.getElementById('fileInput').addEventListener('change', async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -478,39 +670,71 @@
         if (file.name.toLowerCase().endsWith('.csv')) {
           const text = await file.text();
           const lines = text.split(/\r?\n/).filter(Boolean);
-          let sum = 0;
+          let sumOut = 0;
+          const parsed = [];
+          const monthsSeen = new Set();
+
           lines.forEach(line => {
             const matches = line.match(/-?\d+[.,]\d{2}/g);
-            if (matches && matches.length) {
-              const val = Number(matches[matches.length - 1].replace(/\./g, '').replace(',', '.'));
-              if (!Number.isNaN(val) && val < 0) sum += Math.abs(val);
+            if (!matches || !matches.length) return;
+            const val = Number(matches[matches.length - 1].replace(/\./g, '').replace(',', '.'));
+            if (Number.isNaN(val)) return;
+            if (val < 0) sumOut += Math.abs(val);
+
+            const dateMatch = line.match(/\b(\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4})\b/);
+            let isoDate = '2026-12-01';
+            if (dateMatch) {
+              const raw = dateMatch[1];
+              if (raw.includes('.')) {
+                const p = raw.split('.');
+                isoDate = p[2] + '-' + p[1] + '-' + p[0];
+              } else {
+                isoDate = raw;
+              }
             }
+            monthsSeen.add(isoDate.slice(0, 7));
+            const title = line.split(/[;,]/).map(x => x.replace(/^"|"$/g, '').trim()).find(x => x.length > 2 && !/^-?\d/.test(x)) || file.name;
+            parsed.push({ date: isoDate, title, note: file.name, amount: val, kind: classifyCsvRow(title, val) });
           });
-          if (sum > 0) {
+
+          if (parsed.length) {
+            customTransactions = parsed;
+            const sel = document.getElementById('monthSelect');
+            const firstMonth = Array.from(monthsSeen).sort().pop();
+            if (firstMonth && sel.querySelector('option[value="' + firstMonth + '"]')) {
+              sel.value = firstMonth;
+            }
+            renderStatement();
+          }
+
+          if (sumOut > 0) {
             importedExpense = {
               name: 'CSV-Import (' + file.name + ')',
-              amount: sum,
+              amount: sumOut,
               color: '#d97706',
               note: 'Zusätzlich erkannte Ausgaben aus ' + lines.length + ' CSV-Zeilen.'
             };
             renderDonutAndHighlights();
           }
-          status.textContent = 'CSV geladen: ' + file.name + ' (' + lines.length + ' Zeilen).';
+          status.textContent = 'CSV geladen: ' + file.name + ' (' + parsed.length + ' Buchungen im Kontoauszug).';
         } else {
-          status.textContent = 'PDF ausgewählt: ' + file.name + '. Für automatische Beträge im Browser ist CSV am zuverlässigsten.';
+          status.textContent = 'PDF ausgewählt: ' + file.name + '. Für automatische Buchungen im Monatsauszug ist CSV am zuverlässigsten.';
         }
       });
 
       document.getElementById('resetData').addEventListener('click', () => {
         importedExpense = null;
+        customTransactions = null;
         document.getElementById('fileInput').value = '';
         document.getElementById('uploadStatus').textContent = 'Basiswerte wiederhergestellt.';
         renderDonutAndHighlights();
+        renderStatement();
       });
 
       renderBar();
       renderLists();
       renderDonutAndHighlights();
+      renderStatement();
     })();
   </script>
 </body>
