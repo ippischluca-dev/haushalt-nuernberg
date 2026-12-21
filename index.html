@@ -3,83 +3,356 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gemeinschaftskonto 46996887</title>
+  <title>Gemeinschaftskonto 46996887 – Wohnung & Alltag</title>
   <style>
+    :root {
+      --bg: #f4f7fc;
+      --card: #ffffff;
+      --text: #162235;
+      --muted: #586c86;
+      --blue: #2575f5;
+      --blue-soft: #e6f0ff;
+      --pink: #df5b95;
+      --pink-soft: #fdebf3;
+      --border: #d7e4f6;
+      --warn-bg: #fff5f8;
+      --warn-border: #f3c2d8;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 20px;
-      background: linear-gradient(180deg, #e3efff 0%, #f5f8fe 45%, #fde8f2 100%);
-      color: #152236;
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--blue-soft) 0%, var(--bg) 38%, var(--pink-soft) 100%);
+      min-height: 100vh;
       padding: 32px 20px;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
     .card {
-      background: #fff;
-      border: 2px solid #d5e2f5;
+      background: var(--card);
+      border: 2px solid var(--border);
       border-radius: 26px;
       padding: 28px 32px;
       margin-bottom: 22px;
     }
-    h1 { margin: 0; font-size: clamp(1.9rem, 3.5vw, 2.9rem); }
-    .sub { color: #526782; margin-top: 6px; font-size: 1.1rem; }
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    h1 { margin: 0; font-size: clamp(1.85rem, 3.3vw, 2.75rem); letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin-top: 6px; font-size: 1.08rem; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 18px;
       margin-bottom: 22px;
     }
-    .kpi { background: #fff; border: 2px solid #d5e2f5; border-radius: 22px; padding: 24px; }
-    .kpi span { display: block; color: #526782; font-size: 1rem; font-weight: 600; }
-    .kpi strong { display: block; margin-top: 8px; font-size: 2.3rem; color: #2575f5; }
-    .kpi.pink strong { color: #df5b95; }
+    .kpi {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+    .kpi .label { color: var(--muted); font-size: 1rem; font-weight: 700; }
+    .kpi .val { font-size: 2.35rem; font-weight: 800; color: var(--blue); margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .kpi.pink .val { color: var(--pink); }
+    .kpi .hint { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
     h2 { margin: 0 0 14px; font-size: 1.5rem; }
-    .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #edf2fa; }
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: minmax(220px, 280px) 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+    }
+    .donut {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .donut::after {
+      content: "";
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: var(--card);
+      position: absolute;
+    }
+    .donut-center {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+    .donut-center strong { display: block; font-size: 1.65rem; font-variant-numeric: tabular-nums; }
+    .donut-center span { font-size: 0.92rem; color: var(--muted); }
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1px solid #edf2fa;
+      font-size: 1.12rem;
+    }
+    .legend-item:last-child { border-bottom: 0; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; margin-right: 10px; }
+    .spend-box {
+      background: var(--warn-bg);
+      border: 2px solid var(--warn-border);
+      border-radius: 26px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
+    }
+    .spend-item {
+      background: #fff;
+      border: 1px solid var(--warn-border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .spend-item p { margin: 4px 0 0; color: var(--muted); font-size: 1rem; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid #edf2fa;
+      font-size: 1.15rem;
+    }
     .row:last-child { border-bottom: 0; }
-    label { display: flex; gap: 14px; align-items: center; padding: 10px 0; cursor: pointer; }
-    input[type="checkbox"] { width: 26px; height: 26px; accent-color: #2575f5; }
+    label.check {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 11px 0;
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+    input[type="checkbox"] { width: 25px; height: 25px; accent-color: var(--blue); cursor: pointer; }
+    button {
+      background: var(--blue);
+      color: #fff;
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.ghost { background: var(--blue-soft); color: var(--text); }
+    .upload-panel {
+      display: none;
+      margin-top: 16px;
+      padding: 20px;
+      border: 2px dashed var(--border);
+      border-radius: 20px;
+      background: #f8fbff;
+    }
+    .upload-panel.open { display: block; }
+    .note { color: var(--muted); font-size: 0.96rem; margin-top: 10px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>Gemeinschaftskonto – Wohnung & Alltag (46996887)</h1>
-      <div class="sub">Nürnberg · Stand 2026-12-21</div>
+      <div class="head">
+        <div>
+          <h1>Gemeinschaftskonto · Wohnung & Alltag</h1>
+          <div class="sub">Konto 46996887 · Nürnberg · Stand 2026-12-21</div>
+        </div>
+        <button class="ghost" id="toggleUpload" type="button">Kontoauszug hochladen</button>
+      </div>
+
+      <div class="upload-panel" id="uploadPanel">
+        <strong>CSV oder PDF auswählen</strong>
+        <div class="note">Nur für einen schnellen Check im Browser – nichts wird automatisch hochgeladen.</div>
+        <div style="margin-top:12px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+          <input id="fileInput" type="file" accept=".csv,.pdf" />
+          <button class="ghost" id="resetData" type="button">Basiswerte wiederherstellen</button>
+        </div>
+        <div class="note" id="uploadStatus">Noch keine Datei ausgewählt.</div>
+      </div>
     </div>
 
     <div class="grid">
-      <div class="kpi"><span>Kontostand</span><strong>692,59 €</strong></div>
-      <div class="kpi pink"><span>Einzahlungen / Monat</span><strong>1.485,00 €</strong></div>
-      <div class="kpi"><span>Fixkosten / Monat</span><strong>1.071,36 €</strong></div>
-      <div class="kpi pink"><span>Puffer (Basis)</span><strong>+86,97 €</strong></div>
+      <div class="kpi">
+        <div class="label">Kontostand</div>
+        <div class="val" id="kpiBalance">692,59 €</div>
+        <div class="hint">Aktuell auf dem Konto</div>
+      </div>
+      <div class="kpi pink">
+        <div class="label">Kommt jeden Monat rein</div>
+        <div class="val" id="kpiIn">1.485,00 €</div>
+        <div class="hint">Luca 800 € · Dünya 685 €</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Geht fest für die Wohnung raus</div>
+        <div class="val" id="kpiFixed">1.071,36 €</div>
+        <div class="hint">Miete, Strom, Internet & Co.</div>
+      </div>
+      <div class="kpi pink">
+        <div class="label">Bleibt pro Monat übrig</div>
+        <div class="val" id="kpiBuffer">+86,97 €</div>
+        <div class="hint">Kleiner Puffer für Extras</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Wie sich die Ausgaben verteilen</h2>
+      <div class="donut-wrap">
+        <div class="donut" id="donut">
+          <div class="donut-center">
+            <strong id="donutTotal">1.398,03 €</strong>
+            <span>pro Monat</span>
+          </div>
+        </div>
+        <div id="legend"></div>
+      </div>
+    </div>
+
+    <div class="spend-box">
+      <h2>Dafür habt ihr viel ausgegeben</h2>
+      <div id="highlights"></div>
     </div>
 
     <div class="card">
       <h2>Einzahlungen & Alltag (Ø)</h2>
       <div class="row"><span>Einzahlung Luca</span><strong>800,00 €</strong></div>
       <div class="row"><span>Einzahlung Dünya</span><strong>685,00 €</strong></div>
-      <div class="row"><span>Alltag (Ø Lebensmittel, Drogerie & Essen)</span><strong>326,67 €</strong></div>
+      <div class="row"><span>Alltag (Ø Lebensmittel, Drogerie & Essen)</span><strong id="dailyVal">326,67 €</strong></div>
     </div>
 
     <div class="card">
       <h2>Wohnungs-Checkliste</h2>
-      <label><input type="checkbox" data-id="vodafone" /> Vodafone-Tarif prüfen</label>
-      <label><input type="checkbox" data-id="eon" /> E.ON-Abschlag prüfen</label>
-      <label><input type="checkbox" data-id="estg" /> § 35a EStG bei wbg & N-ERGIE prüfen</label>
+      <label class="check"><input type="checkbox" data-id="vodafone" /> Vodafone-Tarif prüfen</label>
+      <label class="check"><input type="checkbox" data-id="eon" /> E.ON-Abschlag prüfen</label>
+      <label class="check"><input type="checkbox" data-id="estg" /> § 35a EStG bei wbg & N-ERGIE prüfen</label>
+      <div class="note">Haken bleiben nur auf dem Gerät gespeichert, auf dem ihr gerade schaut.</div>
     </div>
   </div>
 
   <script>
-    const KEY = 'gemeinschaft_46996887_checks_v1';
-    const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const CHECK_KEY = 'gemeinschaft_46996887_checks_v2';
+    const eur = n => Number(n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+
+    const data = {
+      balance: 692.59,
+      income: 1485.00,
+      fixed: 1071.36,
+      daily: 326.67,
+      buffer: 86.97,
+      slices: [
+        { name: 'Wohnung & Fixkosten', amount: 1071.36, color: '#2575f5', note: 'Der größte feste Block – lohnt sich beim Prüfen von Verträgen.' },
+        { name: 'Alltag (Essen & Drogerie)', amount: 326.67, color: '#df5b95', note: 'Einkäufe und Essen unterwegs im Schnitt.' }
+      ]
+    };
+
+    function renderDonut() {
+      const total = data.slices.reduce((s, x) => s + x.amount, 0);
+      let acc = 0;
+      const parts = data.slices.map(s => {
+        const start = (acc / total) * 360;
+        acc += s.amount;
+        const end = (acc / total) * 360;
+        return `${s.color} ${start}deg ${end}deg`;
+      });
+      document.getElementById('donut').style.background = `conic-gradient(${parts.join(', ')})`;
+      document.getElementById('donutTotal').textContent = eur(total);
+
+      document.getElementById('legend').innerHTML = data.slices.map(s => `
+        <div class="legend-item">
+          <span><span class="dot" style="background:${s.color}"></span>${s.name}</span>
+          <strong>${eur(s.amount)}</strong>
+        </div>
+      `).join('');
+
+      const sorted = [...data.slices].sort((a, b) => b.amount - a.amount);
+      document.getElementById('highlights').innerHTML = sorted.map(s => `
+        <div class="spend-item">
+          <div>
+            <strong>${s.name}</strong>
+            <p>${s.note}</p>
+          </div>
+          <strong>${eur(s.amount)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function renderKpis() {
+      document.getElementById('kpiBalance').textContent = eur(data.balance);
+      document.getElementById('kpiIn').textContent = eur(data.income);
+      document.getElementById('kpiFixed').textContent = eur(data.fixed);
+      document.getElementById('kpiBuffer').textContent = (data.buffer >= 0 ? '+' : '') + eur(data.buffer);
+      document.getElementById('dailyVal').textContent = eur(data.daily);
+    }
+
+    const savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]');
     document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-      cb.checked = saved.includes(cb.dataset.id);
+      cb.checked = savedChecks.includes(cb.dataset.id);
       cb.addEventListener('change', () => {
-        const active = [...document.querySelectorAll('input[type="checkbox"]')]
-          .filter(x => x.checked).map(x => x.dataset.id);
-        localStorage.setItem(KEY, JSON.stringify(active));
+        const active = [...document.querySelectorAll('input[type="checkbox"]')].filter(x => x.checked).map(x => x.dataset.id);
+        localStorage.setItem(CHECK_KEY, JSON.stringify(active));
       });
     });
+
+    document.getElementById('toggleUpload').addEventListener('click', () => {
+      document.getElementById('uploadPanel').classList.toggle('open');
+    });
+
+    document.getElementById('fileInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('uploadStatus');
+      if (file.name.toLowerCase().endsWith('.csv')) {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        let sum = 0;
+        lines.forEach(line => {
+          const matches = [...line.matchAll(/-?\d+[.,]\d{2}/g)];
+          if (matches.length) {
+            const val = Number(matches[matches.length - 1][0].replace(/\./g, '').replace(',', '.'));
+            if (!Number.isNaN(val) && val < 0) sum += Math.abs(val);
+          }
+        });
+        if (sum > 0) {
+          data.slices = [
+            { name: 'Ausgaben aus CSV', amount: sum, color: '#df5b95', note: `Aus ${file.name} (${lines.length} Zeilen) erkannt.` },
+            { name: 'Feste Wohnung (Referenz)', amount: data.fixed, color: '#2575f5', note: 'Zum Vergleichen mit eurem Grundblock.' }
+          ];
+          renderDonut();
+        }
+        status.textContent = `CSV geladen: ${file.name} (${lines.length} Zeilen).`;
+      } else {
+        status.textContent = `PDF ausgewählt: ${file.name}. Für automatische Beträge im Browser ist CSV am zuverlässigsten.`;
+      }
+    });
+
+    document.getElementById('resetData').addEventListener('click', () => {
+      data.slices = [
+        { name: 'Wohnung & Fixkosten', amount: 1071.36, color: '#2575f5', note: 'Der größte feste Block – lohnt sich beim Prüfen von Verträgen.' },
+        { name: 'Alltag (Essen & Drogerie)', amount: 326.67, color: '#df5b95', note: 'Einkäufe und Essen unterwegs im Schnitt.' }
+      ];
+      document.getElementById('fileInput').value = '';
+      document.getElementById('uploadStatus').textContent = 'Basiswerte wiederhergestellt.';
+      renderDonut();
+    });
+
+    renderKpis();
+    renderDonut();
   </script>
 </body>
 </html>
