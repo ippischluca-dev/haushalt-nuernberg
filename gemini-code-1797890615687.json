@@ -1,0 +1,33 @@
+{
+  "account": {
+    "number": "46996887",
+    "label": "Gemeinschaftskonto – Wohnung & Alltag",
+    "city": "Nürnberg",
+    "balanceDate": "2026-12-21",
+    "balanceEur": 692.59
+  },
+  "contributions": {
+    "monthlyTotalEur": 1485.0,
+    "members": [
+      { "name": "Luca", "monthlyEur": 800.0 },
+      { "name": "Dünya", "monthlyEur": 685.0 }
+    ]
+  },
+  "fixedCostsMonthlyEur": {
+    "miete_wbg": 792.02,
+    "strom_eon": 105.0,
+    "waerme_bka_nergief": 105.0,
+    "internet_vodafone": 50.98,
+    "gez": 18.36
+  },
+  "dailyAverageMonthlyEur": {
+    "lebensmittel": 230.42,
+    "drogerie_und_essen_gehen": 96.25
+  },
+  "bufferMonthlyEur": 86.97,
+  "checklist": [
+    { "id": "vodafone-tarif", "text": "Vodafone-Tarif prüfen", "done": false },
+    { "id": "eon-abschlag", "text": "E.ON-Abschlag prüfen", "done": false },
+    { "id": "estg-35a", "text": "§ 35a EStG bei wbg & N-ERGIE prüfen", "done": false }
+  ]
+}
