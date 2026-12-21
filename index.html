@@ -12,8 +12,10 @@
       --muted: #586c86;
       --blue: #2575f5;
       --blue-soft: #e6f0ff;
+      --indigo: #4f46e5;
       --pink: #df5b95;
       --pink-soft: #fdebf3;
+      --amber: #d97706;
       --border: #d7e4f6;
       --warn-bg: #fff5f8;
       --warn-border: #f3c2d8;
@@ -63,6 +65,36 @@
     .kpi.pink .val { color: var(--pink); }
     .kpi .hint { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
     h2 { margin: 0 0 14px; font-size: 1.5rem; }
+    .bar-track {
+      height: 18px;
+      border-radius: 999px;
+      background: #edf2fa;
+      overflow: hidden;
+      display: flex;
+      margin: 12px 0 10px;
+    }
+    .bar-fixed { background: var(--blue); height: 100%; }
+    .bar-daily { background: var(--pink); height: 100%; }
+    .bar-buffer { background: #10b981; height: 100%; }
+    .bar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .tab {
+      background: var(--blue-soft);
+      color: var(--text);
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--blue); color: #fff; }
     .donut-wrap {
       display: grid;
       grid-template-columns: minmax(220px, 280px) 1fr;
@@ -93,8 +125,8 @@
       z-index: 1;
       text-align: center;
     }
-    .donut-center strong { display: block; font-size: 1.65rem; font-variant-numeric: tabular-nums; }
-    .donut-center span { font-size: 0.92rem; color: var(--muted); }
+    .donut-center strong { display: block; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+    .donut-center span { font-size: 0.9rem; color: var(--muted); }
     .legend-item {
       display: flex;
       justify-content: space-between;
@@ -102,10 +134,27 @@
       gap: 14px;
       padding: 11px 0;
       border-bottom: 1px solid #edf2fa;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
     }
     .legend-item:last-child { border-bottom: 0; }
-    .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; margin-right: 10px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .badge.fix { background: #e3efff; color: #1d4ed8; }
+    .badge.var { background: #fde8f2; color: #9c2459; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; margin-right: 10px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+      margin-bottom: 22px;
+    }
     .spend-box {
       background: var(--warn-bg);
       border: 2px solid var(--warn-border);
@@ -129,11 +178,20 @@
       display: flex;
       justify-content: space-between;
       gap: 16px;
-      padding: 13px 0;
+      padding: 12px 0;
       border-bottom: 1px solid #edf2fa;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
     }
     .row:last-child { border-bottom: 0; }
+    .sum-row {
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
     label.check {
       display: flex;
       gap: 14px;
@@ -143,7 +201,7 @@
       font-size: 1.15rem;
     }
     input[type="checkbox"] { width: 25px; height: 25px; accent-color: var(--blue); cursor: pointer; }
-    button {
+    button.action {
       background: var(--blue);
       color: #fff;
       border: 0;
@@ -174,7 +232,7 @@
           <h1>Gemeinschaftskonto · Wohnung & Alltag</h1>
           <div class="sub">Konto 46996887 · Nürnberg · Stand 2026-12-21</div>
         </div>
-        <button class="ghost" id="toggleUpload" type="button">Kontoauszug hochladen</button>
+        <button class="ghost action" id="toggleUpload" type="button">Kontoauszug hochladen</button>
       </div>
 
       <div class="upload-panel" id="uploadPanel">
@@ -182,10 +240,17 @@
         <div class="note">Nur für einen schnellen Check im Browser – nichts wird automatisch hochgeladen.</div>
         <div style="margin-top:12px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
           <input id="fileInput" type="file" accept=".csv,.pdf" />
-          <button class="ghost" id="resetData" type="button">Basiswerte wiederherstellen</button>
+          <button class="ghost action" id="resetData" type="button">Basiswerte wiederherstellen</button>
         </div>
         <div class="note" id="uploadStatus">Noch keine Datei ausgewählt.</div>
       </div>
+
+      <div class="bar-track" title="Verhältnis zu den monatlichen Einzahlungen (1.485,00 €)">
+        <div class="bar-fixed" id="barFixed"></div>
+        <div class="bar-daily" id="barDaily"></div>
+        <div class="bar-buffer" id="barBuffer"></div>
+      </div>
+      <div class="bar-legend" id="barLegend"></div>
     </div>
 
     <div class="grid">
@@ -200,24 +265,29 @@
         <div class="hint">Luca 800 € · Dünya 685 €</div>
       </div>
       <div class="kpi">
-        <div class="label">Geht fest für die Wohnung raus</div>
+        <div class="label">Fixkosten (fest)</div>
         <div class="val" id="kpiFixed">1.071,36 €</div>
-        <div class="hint">Miete, Strom, Internet & Co.</div>
+        <div class="hint">Laufen automatisch jeden Monat</div>
       </div>
       <div class="kpi pink">
         <div class="label">Bleibt pro Monat übrig</div>
         <div class="val" id="kpiBuffer">+86,97 €</div>
-        <div class="hint">Kleiner Puffer für Extras</div>
+        <div class="hint">Kleiner Puffer nach Fix & Alltag</div>
       </div>
     </div>
 
     <div class="card">
       <h2>Wie sich die Ausgaben verteilen</h2>
+      <div class="tabs">
+        <button class="tab active" data-mode="all" type="button">Alle Ausgaben</button>
+        <button class="tab" data-mode="fixed" type="button">Nur Fixkosten (fest)</button>
+        <button class="tab" data-mode="daily" type="button">Nur Alltag (variabel)</button>
+      </div>
       <div class="donut-wrap">
         <div class="donut" id="donut">
           <div class="donut-center">
-            <strong id="donutTotal">1.398,03 €</strong>
-            <span>pro Monat</span>
+            <strong id="donutTotal">–</strong>
+            <span id="donutLabel">pro Monat</span>
           </div>
         </div>
         <div id="legend"></div>
@@ -229,14 +299,23 @@
       <div id="highlights"></div>
     </div>
 
-    <div class="card">
-      <h2>Einzahlungen & Alltag (Ø)</h2>
-      <div class="row"><span>Einzahlung Luca</span><strong>800,00 €</strong></div>
-      <div class="row"><span>Einzahlung Dünya</span><strong>685,00 €</strong></div>
-      <div class="row"><span>Alltag (Ø Lebensmittel, Drogerie & Essen)</span><strong id="dailyVal">326,67 €</strong></div>
+    <div class="two-col">
+      <div class="card" style="margin-bottom:0;">
+        <h2>Fixkosten (fest & vertraglich)</h2>
+        <div id="fixedList"></div>
+        <div class="sum-row"><span>Summe Fixkosten</span><span id="fixedSum">–</span></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h2>Einzahlungen & Alltag (variabel)</h2>
+        <div class="row"><span>Einzahlung Luca</span><strong>800,00 €</strong></div>
+        <div class="row"><span>Einzahlung Dünya</span><strong>685,00 €</strong></div>
+        <div id="dailyList"></div>
+        <div class="sum-row"><span>Summe Alltag (Ø)</span><span id="dailySum">–</span></div>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="card" style="margin-top:22px;">
       <h2>Wohnungs-Checkliste</h2>
       <label class="check"><input type="checkbox" data-id="vodafone" /> Vodafone-Tarif prüfen</label>
       <label class="check"><input type="checkbox" data-id="eon" /> E.ON-Abschlag prüfen</label>
@@ -246,59 +325,141 @@
   </div>
 
   <script>
-    const CHECK_KEY = 'gemeinschaft_46996887_checks_v2';
+    const CHECK_KEY = 'gemeinschaft_46996887_checks_v3';
     const eur = n => Number(n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
 
     const data = {
       balance: 692.59,
       income: 1485.00,
-      fixed: 1071.36,
-      daily: 326.67,
       buffer: 86.97,
-      slices: [
-        { name: 'Wohnung & Fixkosten', amount: 1071.36, color: '#2575f5', note: 'Der größte feste Block – lohnt sich beim Prüfen von Verträgen.' },
-        { name: 'Alltag (Essen & Drogerie)', amount: 326.67, color: '#df5b95', note: 'Einkäufe und Essen unterwegs im Schnitt.' }
+      fixedItems: [
+        { name: 'Wohnen / Miete & Nebenkosten', amount: 860.00, color: '#2575f5', note: 'Größter fester Posten – kaum kurzfristig änderbar.' },
+        { name: 'Strom & Wärme (Abschlag)', amount: 132.36, color: '#4f46e5', note: 'Lohnt sich beim Jahresabschluss & Abschlag-Check.' },
+        { name: 'Internet & TV', amount: 44.99, color: '#0ea5e9', note: 'Vertraglich gebunden – Tarifwechsel prüfen.' },
+        { name: 'Rundfunk / Versicherungen', amount: 34.01, color: '#6366f1', note: 'Feste Nebenposten im Hintergrund.' }
+      ],
+      dailyItems: [
+        { name: 'Lebensmittel & Drogerie', amount: 236.67, color: '#df5b95', note: 'Flexibel steuerbar über Einkaufsplan & Eigenmarken.' },
+        { name: 'Essen gehen & Lieferdienste', amount: 90.00, color: '#f43f5e', note: 'Schnellster Hebel, wenn der Monat knapp wird.' }
       ]
     };
 
-    function renderDonut() {
-      const total = data.slices.reduce((s, x) => s + x.amount, 0);
-      let acc = 0;
-      const parts = data.slices.map(s => {
-        const start = (acc / total) * 360;
-        acc += s.amount;
-        const end = (acc / total) * 360;
-        return `${s.color} ${start}deg ${end}deg`;
-      });
-      document.getElementById('donut').style.background = `conic-gradient(${parts.join(', ')})`;
-      document.getElementById('donutTotal').textContent = eur(total);
+    let currentMode = 'all';
+    let importedExpense = null;
 
-      document.getElementById('legend').innerHTML = data.slices.map(s => `
-        <div class="legend-item">
-          <span><span class="dot" style="background:${s.color}"></span>${s.name}</span>
-          <strong>${eur(s.amount)}</strong>
-        </div>
-      `).join('');
-
-      const sorted = [...data.slices].sort((a, b) => b.amount - a.amount);
-      document.getElementById('highlights').innerHTML = sorted.map(s => `
-        <div class="spend-item">
-          <div>
-            <strong>${s.name}</strong>
-            <p>${s.note}</p>
-          </div>
-          <strong>${eur(s.amount)}</strong>
-        </div>
-      `).join('');
+    function getFixedTotal() {
+      return data.fixedItems.reduce((s, x) => s + x.amount, 0);
     }
 
-    function renderKpis() {
+    function getDailyTotal() {
+      return data.dailyItems.reduce((s, x) => s + x.amount, 0);
+    }
+
+    function renderBar() {
+      const fixed = getFixedTotal();
+      const daily = getDailyTotal();
+      const inc = data.income || 1;
+      const pFixed = Math.min(100, (fixed / inc) * 100);
+      const pDaily = Math.min(100 - pFixed, (daily / inc) * 100);
+      const pBuf = Math.max(0, 100 - pFixed - pDaily);
+
+      document.getElementById('barFixed').style.width = pFixed + '%';
+      document.getElementById('barDaily').style.width = pDaily + '%';
+      document.getElementById('barBuffer').style.width = pBuf + '%';
+
+      document.getElementById('barLegend').innerHTML = `
+        <span><strong style="color:#2575f5">Fixkosten:</strong> ${eur(fixed)} (${Math.round(pFixed)} % der Einzahlungen)</span>
+        <span><strong style="color:#df5b95">Alltag (variabel):</strong> ${eur(daily)} (${Math.round(pDaily)} % der Einzahlungen)</span>
+        <span><strong style="color:#059669">Rest / Puffer:</strong> ${eur(Math.max(0, data.income - fixed - daily))}</span>
+      `;
+    }
+
+    function renderLists() {
+      const fixed = getFixedTotal();
+      const daily = getDailyTotal();
+
       document.getElementById('kpiBalance').textContent = eur(data.balance);
       document.getElementById('kpiIn').textContent = eur(data.income);
-      document.getElementById('kpiFixed').textContent = eur(data.fixed);
+      document.getElementById('kpiFixed').textContent = eur(fixed);
       document.getElementById('kpiBuffer').textContent = (data.buffer >= 0 ? '+' : '') + eur(data.buffer);
-      document.getElementById('dailyVal').textContent = eur(data.daily);
+
+      document.getElementById('fixedList').innerHTML = data.fixedItems.map(i => `
+        <div class="row"><span>${i.name}</span><strong>${eur(i.amount)}</strong></div>
+      `).join('');
+      document.getElementById('fixedSum').textContent = eur(fixed);
+
+      document.getElementById('dailyList').innerHTML = data.dailyItems.map(i => `
+        <div class="row"><span>${i.name}</span><strong>${eur(i.amount)}</strong></div>
+      `).join('');
+      document.getElementById('dailySum').textContent = eur(daily);
     }
+
+    function renderDonutAndHighlights() {
+      let items = [];
+      let label = 'Ausgaben / Monat';
+
+      if (currentMode === 'fixed') {
+        items = data.fixedItems.map(x => ({ ...x, kind: 'fix' }));
+        label = 'Fixkosten (fest)';
+      } else if (currentMode === 'daily') {
+        items = data.dailyItems.map(x => ({ ...x, kind: 'var' }));
+        label = 'Alltag (variabel)';
+      } else {
+        items = [
+          ...data.fixedItems.map(x => ({ ...x, kind: 'fix' })),
+          ...data.dailyItems.map(x => ({ ...x, kind: 'var' }))
+        ];
+        if (importedExpense) {
+          items.push({ ...importedExpense, kind: 'var' });
+        }
+      }
+
+      const total = items.reduce((s, x) => s + x.amount, 0) || 1;
+      let acc = 0;
+      const stops = items.map(item => {
+        const start = (acc / total) * 360;
+        acc += item.amount;
+        const end = (acc / total) * 360;
+        return `${item.color} ${start}deg ${end}deg`;
+      });
+
+      document.getElementById('donut').style.background = `conic-gradient(${stops.join(', ')})`;
+      document.getElementById('donutTotal').textContent = eur(total);
+      document.getElementById('donutLabel').textContent = label;
+
+      document.getElementById('legend').innerHTML = items.map(item => {
+        const pct = Math.round((item.amount / total) * 100);
+        const badge = item.kind === 'fix'
+          ? '<span class="badge fix">Fixkosten</span>'
+          : '<span class="badge var">Variabel</span>';
+        return `
+          <div class="legend-item">
+            <span><span class="dot" style="background:${item.color}"></span>${item.name}${badge}</span>
+            <strong>${eur(item.amount)} <span style="color:#586c86;font-weight:600;">(${pct} %)</span></strong>
+          </div>
+        `;
+      }).join('');
+
+      const topItems = [...items].sort((a, b) => b.amount - a.amount).slice(0, 3);
+      document.getElementById('highlights').innerHTML = topItems.map(item => `
+        <div class="spend-item">
+          <div>
+            <strong>${item.name} ${item.kind === 'fix' ? '<span class="badge fix">Fixkosten</span>' : '<span class="badge var">Variabel</span>'}</strong>
+            <p>${item.note}</p>
+          </div>
+          <strong>${eur(item.amount)}</strong>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        renderDonutAndHighlights();
+      });
+    });
 
     const savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]');
     document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -310,49 +471,4 @@
     });
 
     document.getElementById('toggleUpload').addEventListener('click', () => {
-      document.getElementById('uploadPanel').classList.toggle('open');
-    });
-
-    document.getElementById('fileInput').addEventListener('change', async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const status = document.getElementById('uploadStatus');
-      if (file.name.toLowerCase().endsWith('.csv')) {
-        const text = await file.text();
-        const lines = text.split(/\r?\n/).filter(Boolean);
-        let sum = 0;
-        lines.forEach(line => {
-          const matches = [...line.matchAll(/-?\d+[.,]\d{2}/g)];
-          if (matches.length) {
-            const val = Number(matches[matches.length - 1][0].replace(/\./g, '').replace(',', '.'));
-            if (!Number.isNaN(val) && val < 0) sum += Math.abs(val);
-          }
-        });
-        if (sum > 0) {
-          data.slices = [
-            { name: 'Ausgaben aus CSV', amount: sum, color: '#df5b95', note: `Aus ${file.name} (${lines.length} Zeilen) erkannt.` },
-            { name: 'Feste Wohnung (Referenz)', amount: data.fixed, color: '#2575f5', note: 'Zum Vergleichen mit eurem Grundblock.' }
-          ];
-          renderDonut();
-        }
-        status.textContent = `CSV geladen: ${file.name} (${lines.length} Zeilen).`;
-      } else {
-        status.textContent = `PDF ausgewählt: ${file.name}. Für automatische Beträge im Browser ist CSV am zuverlässigsten.`;
-      }
-    });
-
-    document.getElementById('resetData').addEventListener('click', () => {
-      data.slices = [
-        { name: 'Wohnung & Fixkosten', amount: 1071.36, color: '#2575f5', note: 'Der größte feste Block – lohnt sich beim Prüfen von Verträgen.' },
-        { name: 'Alltag (Essen & Drogerie)', amount: 326.67, color: '#df5b95', note: 'Einkäufe und Essen unterwegs im Schnitt.' }
-      ];
-      document.getElementById('fileInput').value = '';
-      document.getElementById('uploadStatus').textContent = 'Basiswerte wiederhergestellt.';
-      renderDonut();
-    });
-
-    renderKpis();
-    renderDonut();
-  </script>
-</body>
-</html>
+      document.getElementById
