@@ -3,202 +3,83 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gemeinschaftskonto 46996887 – Haushalts-Dashboard</title>
+  <title>Gemeinschaftskonto 46996887</title>
   <style>
-    :root {
-      --bg: #f3f7fe;
-      --card: #ffffff;
-      --text: #152236;
-      --muted: #526782;
-      --blue: #2575f5;
-      --blue-soft: #e3efff;
-      --pink: #df5b95;
-      --pink-soft: #fde8f2;
-      --border: #d5e2f5;
-    }
-    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 18px;
-      line-height: 1.45;
-      background: linear-gradient(180deg, var(--blue-soft) 0%, var(--bg) 32%, var(--pink-soft) 100%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 36px 28px;
+      font-size: 20px;
+      background: linear-gradient(180deg, #e3efff 0%, #f5f8fe 45%, #fde8f2 100%);
+      color: #152236;
+      padding: 32px 20px;
     }
-    .wrap { max-width: 1280px; margin: 0 auto; }
-    .hero {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 28px;
-      padding: 32px 36px;
-      margin-bottom: 26px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 20px;
-      align-items: center;
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .card {
+      background: #fff;
+      border: 2px solid #d5e2f5;
+      border-radius: 26px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
     }
-    h1 { margin: 0; font-size: clamp(1.85rem, 3.2vw, 2.8rem); letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 1.15rem; margin-top: 8px; }
+    h1 { margin: 0; font-size: clamp(1.9rem, 3.5vw, 2.9rem); }
+    .sub { color: #526782; margin-top: 6px; font-size: 1.1rem; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
-      margin-bottom: 26px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
     }
-    .kpi {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 24px;
-      padding: 28px;
-    }
-    .kpi .label { color: var(--muted); font-size: 1.05rem; font-weight: 600; }
-    .kpi .val { font-size: clamp(2.1rem, 3.6vw, 3.1rem); font-weight: 800; margin-top: 10px; color: var(--blue); }
-    .kpi.pink .val { color: var(--pink); }
-    .panel {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 28px;
-      padding: 32px 36px;
-      margin-bottom: 26px;
-    }
-    .panel h2 { margin: 0 0 18px; font-size: 1.55rem; }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 0;
-      border-bottom: 1px solid #e9eff8;
-      font-size: 1.25rem;
-    }
+    .kpi { background: #fff; border: 2px solid #d5e2f5; border-radius: 22px; padding: 24px; }
+    .kpi span { display: block; color: #526782; font-size: 1rem; font-weight: 600; }
+    .kpi strong { display: block; margin-top: 8px; font-size: 2.3rem; color: #2575f5; }
+    .kpi.pink strong { color: #df5b95; }
+    h2 { margin: 0 0 14px; font-size: 1.5rem; }
+    .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #edf2fa; }
     .row:last-child { border-bottom: 0; }
-    .check {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      padding: 12px 0;
-      font-size: 1.25rem;
-      cursor: pointer;
-    }
-    .check input { width: 26px; height: 26px; accent-color: var(--blue); cursor: pointer; }
-    button {
-      background: var(--blue);
-      color: #fff;
-      border: 0;
-      border-radius: 16px;
-      padding: 15px 24px;
-      font-size: 1.08rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.secondary { background: var(--pink-soft); color: #9c2459; }
-    .status { font-size: 1.02rem; color: var(--muted); }
+    label { display: flex; gap: 14px; align-items: center; padding: 10px 0; cursor: pointer; }
+    input[type="checkbox"] { width: 26px; height: 26px; accent-color: #2575f5; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="hero">
-      <div>
-        <h1 id="title">Gemeinschaftskonto · Nürnberg</h1>
-        <div class="sub" id="subtitle">Lädt Konfiguration…</div>
-      </div>
-      <div style="display:flex; gap:12px; flex-wrap:wrap;">
-        <button id="reloadBtn">Config neu laden</button>
-        <button class="secondary" id="exportBtn">JSON-Backup</button>
-      </div>
+    <div class="card">
+      <h1>Gemeinschaftskonto – Wohnung & Alltag (46996887)</h1>
+      <div class="sub">Nürnberg · Stand 2026-12-21</div>
     </div>
 
     <div class="grid">
-      <div class="kpi"><div class="label">Kontostand</div><div class="val" id="balance">–</div></div>
-      <div class="kpi pink"><div class="label">Einzahlungen / Monat</div><div class="val" id="contrib">–</div></div>
-      <div class="kpi"><div class="label">Fixkosten / Monat</div><div class="val" id="fixed">–</div></div>
-      <div class="kpi pink"><div class="label">Puffer (Basis)</div><div class="val" id="buffer">–</div></div>
+      <div class="kpi"><span>Kontostand</span><strong>692,59 €</strong></div>
+      <div class="kpi pink"><span>Einzahlungen / Monat</span><strong>1.485,00 €</strong></div>
+      <div class="kpi"><span>Fixkosten / Monat</span><strong>1.071,36 €</strong></div>
+      <div class="kpi pink"><span>Puffer (Basis)</span><strong>+86,97 €</strong></div>
     </div>
 
-    <div class="panel">
+    <div class="card">
       <h2>Einzahlungen & Alltag (Ø)</h2>
-      <div id="members"></div>
-      <div id="daily"></div>
+      <div class="row"><span>Einzahlung Luca</span><strong>800,00 €</strong></div>
+      <div class="row"><span>Einzahlung Dünya</span><strong>685,00 €</strong></div>
+      <div class="row"><span>Alltag (Ø Lebensmittel, Drogerie & Essen)</span><strong>326,67 €</strong></div>
     </div>
 
-    <div class="panel">
+    <div class="card">
       <h2>Wohnungs-Checkliste</h2>
-      <div id="checklist"></div>
-      <div class="status" id="status" style="margin-top:16px;"></div>
+      <label><input type="checkbox" data-id="vodafone" /> Vodafone-Tarif prüfen</label>
+      <label><input type="checkbox" data-id="eon" /> E.ON-Abschlag prüfen</label>
+      <label><input type="checkbox" data-id="estg" /> § 35a EStG bei wbg & N-ERGIE prüfen</label>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'gemeinschaft_46996887_state_v1';
-    const eur = n => Number(n || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
-
-    let state = null;
-
-    async function loadConfig() {
-      try {
-        const res = await fetch('./gemeinschaft_config.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const cfg = await res.json();
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        state = {
-          cfg,
-          doneIds: Array.isArray(saved.doneIds)
-            ? saved.doneIds
-            : (cfg.checklist || []).filter(i => i.done).map(i => i.id)
-        };
-        render();
-        document.getElementById('status').textContent = 'gemeinschaft_config.json geladen (lokaler Speicher aktiv).';
-      } catch (e) {
-        document.getElementById('subtitle').textContent = 'Konnte gemeinschaft_config.json nicht laden (über lokalen Server oder GitHub Pages öffnen).';
-        document.getElementById('status').textContent = 'Fehler: ' + e.message;
-      }
-    }
-
-    function render() {
-      const { cfg, doneIds } = state;
-      const fixedSum = Object.values(cfg.fixedCostsMonthlyEur || {}).reduce((a, b) => a + Number(b || 0), 0);
-      document.getElementById('title').textContent = `${cfg.account.label} (${cfg.account.number})`;
-      document.getElementById('subtitle').textContent = `${cfg.account.city} · Stand ${cfg.account.balanceDate}`;
-      document.getElementById('balance').textContent = eur(cfg.account.balanceEur);
-      document.getElementById('contrib').textContent = eur(cfg.contributions.monthlyTotalEur);
-      document.getElementById('fixed').textContent = eur(fixedSum);
-      const buf = Number(cfg.bufferMonthlyEur || 0);
-      document.getElementById('buffer').textContent = (buf >= 0 ? '+' : '') + eur(buf);
-
-      document.getElementById('members').innerHTML = (cfg.contributions.members || [])
-        .map(m => `<div class="row"><span>Einzahlung ${m.name}</span><strong>${eur(m.monthlyEur)}</strong></div>`)
-        .join('');
-
-      const dailySum = Object.values(cfg.dailyAverageMonthlyEur || {}).reduce((a, b) => a + Number(b || 0), 0);
-      document.getElementById('daily').innerHTML = `<div class="row"><span>Alltag (Ø Lebensmittel, Drogerie & Essen)</span><strong>${eur(dailySum)}</strong></div>`;
-
-      const listEl = document.getElementById('checklist');
-      listEl.innerHTML = '';
-      (cfg.checklist || []).forEach(item => {
-        const label = document.createElement('label');
-        label.className = 'check';
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = doneIds.includes(item.id);
-        cb.addEventListener('change', () => {
-          if (cb.checked) {
-            if (!state.doneIds.includes(item.id)) state.doneIds.push(item.id);
-          } else {
-            state.doneIds = state.doneIds.filter(id => id !== item.id);
-          }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ doneIds: state.doneIds }));
-        });
-        const span = document.createElement('span');
-        span.textContent = item.text;
-        label.append(cb, span);
-        listEl.append(label);
+    const KEY = 'gemeinschaft_46996887_checks_v1';
+    const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.checked = saved.includes(cb.dataset.id);
+      cb.addEventListener('change', () => {
+        const active = [...document.querySelectorAll('input[type="checkbox"]')]
+          .filter(x => x.checked).map(x => x.dataset.id);
+        localStorage.setItem(KEY, JSON.stringify(active));
       });
-    }
-
-    document.getElementById('reloadBtn').addEventListener('click', loadConfig);
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      if (!state) return;
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
+    });
+  </script>
+</body>
+</html>
